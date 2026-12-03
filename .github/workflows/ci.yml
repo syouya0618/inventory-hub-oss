@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck, lint, unit + database tests, build, repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - run: pnpm check:secrets
+      - run: pnpm check:docs
+      - run: pnpm check:licenses
+
+  postgres:
+    name: Workflow on a real PostgreSQL 17 server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: inventory_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PG_TEST_URL: postgres://postgres:postgres@127.0.0.1:5432/inventory_test
+      PG_TEST_RUNTIME_URL: postgres://inventory_runtime:runtime_ci_password@127.0.0.1:5432/inventory_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create the restricted runtime role (same as db/roles/create-runtime-role.sql)
+        run: |
+          sed "s/REPLACE_WITH_A_LONG_RANDOM_PASSWORD/runtime_ci_password/" db/roles/create-runtime-role.sql \
+            | PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d inventory_test -v ON_ERROR_STOP=1
+      - run: pnpm test:postgres
+
+  e2e:
+    name: End-to-end (Playwright, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  docker:
+    name: Docker image builds and the compose stack starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare .env with throwaway passwords
+        run: |
+          cp env.example .env
+          sed -i "s/CHANGE_ME_owner_password/$(openssl rand -hex 16)/; s/CHANGE_ME_runtime_password/$(openssl rand -hex 16)/" .env
+      - run: docker compose config --quiet
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: curl --fail --silent http://127.0.0.1:3000/api/v1/health
+      - run: docker compose logs app | grep -q "first-time setup"
+      - run: docker compose restart app && sleep 10 && curl --fail --silent http://127.0.0.1:3000/api/v1/health
+      - if: always()
+        run: docker compose logs --no-color | tail -n 200
+      - if: always()
+        run: docker compose down -v

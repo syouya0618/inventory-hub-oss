@@ -1,0 +1,113 @@
+# Inventory Hub — OSS Edition
+
+**Count better. Work smarter. Own your data.**
+
+情シスがいない中小企業・工房・倉庫のための、**棚卸し**に特化した無料のオープンソース Web アプリです。
+棚卸しの準備、iPad・スマホでの数量入力、確認、締め、出力までを行えます。在庫管理や会計の ERP ではなく、
+棚卸しを確実に終わらせるための道具です。
+
+[English README](README.md)
+
+![ダッシュボード（ダーク）](docs/images/dashboard-dark.png)
+
+| ライトテーマ                                                 | スマートフォン                             |
+| ------------------------------------------------------------ | ------------------------------------------ |
+| ![ダッシュボード（ライト）](docs/images/dashboard-light.png) | ![スマホ](docs/images/dashboard-phone.png) |
+
+> **状態：V1 の完成候補です。どこにも配備していません。** 確認済みのことと未確認のことは
+> [docs/verification](docs/verification/README.md) にまとめています。
+
+## 3ステップで試す（約5分）
+
+必要なもの：[Node.js](https://nodejs.org/) 22.18 以上（LTS 版で可）と、ターミナル（Mac は「ターミナル」、
+Windows は「PowerShell」）。
+
+1. このリポジトリをダウンロード（緑の **Code** ボタン → **Download ZIP**、または `git clone`）し、そのフォルダでターミナルを開く。
+2. 準備：`corepack enable` のあと `pnpm install`（`corepack` が見つからないときは `npm install -g pnpm`）
+3. 起動：`pnpm build` のあと `pnpm start` を実行し、<http://localhost:3000/demo> を開く
+
+架空のサンプルデータが入ったダッシュボードが表示されます。デモはブラウザの中だけで動き、サーバーには何も送りません。
+
+**1台の PC をサーバーにしてチームで使う（約15分）**：`env.example` を `.env.local` という名前でコピーし
+（`DATABASE_URL=pglite:./data/inventory-hub` が設定済み）、`pnpm build` と `pnpm start` を実行します。
+<http://localhost:3000> を開き、ターミナルに表示されたセットアップコードを入力して管理者を作ります。
+画面付きの詳しい手順：[docs/quickstart](docs/quickstart/README.md)
+
+## できること
+
+- **棚卸し回**：入力受付中 → 締了済み → 出力済み（確定・読み取り専用）。出力前なら再開でき、削除しても復元できます。
+- **速い入力**（iPad・スマホ）：品目の候補表示、± ボタン、連続入力。「未入力」と「0」を取り違えません。
+- **バーコード**：カメラまたは写真から読み取り。いつでも手入力に切り替えられます。外部の OCR サービスは使いません。
+- **複数人で同時に**：他の端末の入力が数秒で反映。同時に直したときは衝突を表示し、黙って上書きしません。連打しても二重登録になりません。
+- **品目・区分・場所・単位** を画面で編集。**CSV 取り込み** は取り込む前に内容を確認できます（UTF-8 / Shift_JIS）。
+- **出力**：確定時点の内容から CSV（Excel 向け）または JSON。何度ダウンロードしても同じ内容です。
+- **権限**：管理者・作業者・閲覧者。サーバーとデータベースの両方で守ります。改ざんを検知できる **監査ログ**、**バックアップ**。
+- 日本語／英語、ダーク／ライト、ホーム画面に追加（PWA）、アクセシビリティ（WCAG AA を自動確認）。
+
+## 費用
+
+ソフトウェアは無料です。かかるのは動かす場所の費用だけです。
+
+| 動かす場所                                  | 月額の目安（2026-12-02 確認）                          |
+| ------------------------------------------- | ------------------------------------------------------ |
+| 手元の PC・NAS（組込みデータベース）        | 0 円（電気代のみ）                                     |
+| 自社サーバーで Docker（PostgreSQL 込み）    | 0 円（機器・電気代）                                   |
+| データベースの無料枠 + Node.js が動くホスト | 0 円〜。無料枠には休止・容量・商用利用の制限があります |
+
+各サービスの条件と注意点：[docs/deployment](docs/deployment/README.md)、[cloud.md](docs/deployment/cloud.md)。
+組込みデータベースは1台のサーバー・小規模チーム向けです。人数が多い場合や重要なデータは PostgreSQL を使ってください。
+数量は整数で、1つの導入につき1つの組織です。
+
+## 配備のしかた（手順のみ）
+
+このリポジトリには配備ボタンも公開デモもありません。自動で配備されることはないので、選んだ方法の手順に沿って進めてください。
+
+**自社サーバーで Docker Compose**（[詳しく](docs/deployment/self-hosting.md)）
+
+1. サーバーに Docker（Compose 付き）を入れる。
+2. `env.example` を `.env` という名前でコピーし、`POSTGRES_PASSWORD` と `RUNTIME_DB_PASSWORD` を設定する（長く、英字と数字だけ）。
+3. `docker compose up -d --build` を実行する。
+4. `docker compose logs app` でセットアップコードを確認し、`http://<サーバー>:3000` を開いて管理者を作る。
+5. スマホ・iPad のカメラを使うなら、前段に HTTPS のリバースプロキシ（例：Caddy）を置く。
+
+**クラウドのホスト**（[詳しく](docs/deployment/cloud.md)）
+
+1. PostgreSQL のデータベースを作り、直接接続用の接続文字列を控える。
+2. Node.js 22.18 以上が動くホストに `DATABASE_URL`、`PUBLIC_ORIGIN`、（ホストのプロキシ経由なら）`TRUST_PROXY=true` を設定する。
+3. `pnpm install` と `pnpm build` でビルドし、`pnpm start` で起動する（`Dockerfile` も使えます）。
+4. ホストのログに出るセットアップコードで管理者を作る。
+5. 定期的なバックアップを設定する（[backup-restore.md](docs/deployment/backup-restore.md)）。
+
+## データの管理
+
+データは **あなたの** データベース（PC のフォルダ、またはあなたの PostgreSQL）にだけ保存されます。利用状況の送信や、
+ブラウザから外部サービスへの通信はありません。バックアップは自分で保管するファイルです。
+
+## ドキュメント
+
+| 内容                                       |                                                                                        |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| クイックスタート                           | [docs/quickstart](docs/quickstart/README.md)                                           |
+| 使い方（画面付き）                         | [docs/user-guide](docs/user-guide/README.md)                                           |
+| 導入・設定・費用                           | [docs/deployment](docs/deployment/README.md)、[設定](docs/deployment/configuration.md) |
+| カスタマイズ（項目・配色・言語）           | [docs/customization](docs/customization/README.md)                                     |
+| AI と一緒に改造する                        | [docs/ai-guide](docs/ai-guide/README.md)                                               |
+| 構成・データベース・セキュリティ・設計判断 | [docs/architecture](docs/architecture/README.md)                                       |
+| 困ったとき                                 | [docs/troubleshooting](docs/troubleshooting/README.md)                                 |
+| 検証結果                                   | [docs/verification](docs/verification/README.md)                                       |
+
+## 開発
+
+```bash
+pnpm typecheck && pnpm lint && pnpm test   # 単体テスト＋実際の PostgreSQL エンジン（PGlite）での DB テスト
+pnpm test:e2e                              # Playwright の E2E テスト（ビルド込み）
+pnpm verify                                # 全チェックをまとめて実行
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) と [AGENTS.md](AGENTS.md) を参照してください。
+
+## サポート・セキュリティ・ライセンス
+
+- 質問・不具合：リポジトリの Issue。脆弱性の報告：[SECURITY.md](SECURITY.md)。
+- ライセンス：**MIT**（[LICENSE](LICENSE)）。
+  第三者コンポーネント：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

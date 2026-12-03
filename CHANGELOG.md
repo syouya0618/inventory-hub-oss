@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: SemVer.
+
+## [0.1.0] — unreleased (local release candidate, 2026-12-03)
+
+### Added
+
+- Count sessions with state machine (active ⇄ closed → exported), soft delete with retention, restore and purge.
+- Count entry with item suggestions, free entry, quantity stepper, continuous entry; strict "not counted" vs 0.
+- Optimistic concurrency with conflict dialog, idempotent creates, near-real-time updates by revision polling.
+- Barcode reading (native BarcodeDetector or self-hosted zxing-wasm), photo and manual fallbacks.
+- Duplicate review by normalised SKU with review invalidation on change.
+- Master data (items, categories, locations, units), CSV import with preview/mapping/fingerprinted commit.
+- Final/draft exports from immutable snapshots: CSV (BOM option, formula-injection safe) and versioned JSON.
+- Roles admin/worker/viewer; setup code for first admin; invitations; password reset links; sign-in lockout.
+- PostgreSQL schema with RLS on every table, guard triggers, append-only hash-chained audit log.
+- Drivers: PostgreSQL (`pg`) and embedded PGlite; migrations; backup/restore with integrity checks; operator CLI.
+- Browser-only demo mode; Japanese/English; dark/light/system theme; PWA; WCAG AA contrast checks.
+- Docker Compose (PostgreSQL 17 + restricted runtime role), CI workflow, documentation for users, operators and AI assistants.
+
+### Changed after the first independent review (2026-12-03)
+
+- Migration `0002_hardening.sql`: `pg_temp` last in every function search path; no function executable by PUBLIC;
+  last-admin check serialised; invitations/reset links of a disabled or demoted admin revoked; line and review writes
+  lock the session row so they cannot race close or the final export.
+- Rate limiting: rightmost `X-Forwarded-For` behind a trusted proxy, otherwise per login ID plus a shared ceiling;
+  LRU eviction. Request bodies are read with a byte counter. Setup refuses before hashing once done.
+- Failed sign-ins with unknown login IDs go to the server log instead of the append-only audit log.
+- Audit details stay small (master reorder stores a digest; imports store counts and samples); custom-field changes are
+  audited as `[{field, from, to}]`; custom-field keys may not contain password/token/secret/hash/cookie.
+- Removing a custom field no longer blocks editing lines that have a value for it (stored values are kept).
+- Default units are created at setup; the entry dialog explains when no units exist.
+- Invitation/reset links use `PUBLIC_ORIGIN` when set and warn when created on `localhost`.
+- Phones: the "More" screen lists duplicates, masters, users, audit and help (they were unreachable without the sidebar).
+- Scanner stops the camera when closed during start-up; "−" no longer turns "not counted" into 0; timeouts are reported
+  as "unknown whether saved", and a replayed create with later edits switches to editing instead of discarding them.
+- Demo mode validates input with the server schemas, keeps the server's rules for custom fields and line imports, and
+  shows a real SHA-256 for exports.
+- Barcode search matches codes containing `_ % \`; CSV import accepts Shift_JIS files up to the documented 2 MB.
+- Restore refuses any non-empty target (including audit rows) with the table names.
+- Re-audit (cycle 2): line edits keep custom-field values the client did not send (`""` clears); a replayed create that
+  someone else edited meanwhile shows the conflict comparison; closing locks the session before counting; anonymous
+  requests are rejected before their body is read; explicit READ COMMITTED; draft exports do not lock counting.
+- Re-audit (cycle 3): a replayed create keeps version 1 as the edit base, so a plain Save after a conflict can never
+  overwrite another user's change; values typed into removed custom fields are refused; kept values of removed fields
+  give way at the size limit; large import bodies are refused for non-admins before being read.
+
+### Changed while preparing publication (2026-12-03)
+
+- Example barcodes use the GS1 restricted-circulation range (`2012345678903`), so no example can match a real product.
+- Row-lock tests for closing vs. saving lines, run only on a PostgreSQL server; `pnpm test:postgres:local` and
+  `pnpm smoke:compose` run the server suite and the Compose stack in throwaway environments and verify the clean-up.
+- `E2E_BROWSER_CHANNEL=chrome` runs the end-to-end tests in the installed Chrome; the e2e server deletes its
+  temporary database when stopped.
+- `pnpm check:secrets` also finds personal home-folder paths, e-mail addresses, PNG text metadata and very large files,
+  and can scan exactly the files of a publication allow-list (`--files-from`).
+- READMEs shortened for beginners: start in 3 steps, costs, deployment as steps only.

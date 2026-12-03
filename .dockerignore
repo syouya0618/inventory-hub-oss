@@ -1,0 +1,15 @@
+node_modules
+.next
+.local
+data
+backups
+test-results
+playwright-report
+coverage
+.env
+.env.*
+!.env.example
+.git
+.claude
+.playwright-mcp
+docs/verification/screenshots
