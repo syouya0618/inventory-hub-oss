@@ -2,8 +2,9 @@
 
 Date: 2026-12-03 · Environment: macOS (Apple silicon, arm64), Node.js 24.13.0, pnpm 10.33.2, Next.js 16.4.6,
 PGlite 0.6.1. Sections 1–6 were run **locally**; section 0 is the continuous integration on GitHub Actions. The app has
-not been deployed to any hosting provider, and there is no hosted demo.
-§1〜§6 はローカルで実行した結果、§0 は GitHub Actions の CI の結果です。アプリはどこにも配備しておらず、公開デモもありません。
+not been deployed to any hosting provider; only the browser demo is published, on GitHub Pages (§6h).
+§1〜§6 はローカルで実行した結果、§0 は GitHub Actions の CI の結果です。アプリはどこにも配備しておらず、公開しているのは
+GitHub Pages 上のブラウザだけで動くデモだけです（§6h）。
 
 Legend: **PASS** = executed and passed · **CI PASS** = passed in GitHub Actions (§0) · **NOT VERIFIED** = not executed
 (reason given) — never counted as passed.
@@ -20,10 +21,11 @@ Legend: **PASS** = executed and passed · **CI PASS** = passed in GitHub Actions
 | Docker image builds and the compose stack starts           | image build, both containers healthy, `/api/v1/health`, the setup-code log line, app restart — **not** volume persistence, setup or backup in the container |
 | End-to-end (Playwright, Chromium)                          | every spec in `tests/e2e/` on Playwright's bundled Chromium (one retry allowed in CI) — **not** WebKit/Safari, not a physical device                        |
 
-Added 2026-12-04 (§6g), **not yet run in CI**: "Static demo for GitHub Pages" (`pnpm test:pages`: build, then
-`tests/pages/` against a local server that behaves like GitHub Pages under the repository path; uploads the Pages
-artifact) on every push and pull request, and "Deploy the static demo to GitHub Pages" for a push to `main` only, after
-every other job passed (permissions `pages: write`, `id-token: write`; Pages must first be enabled by the owner).
+Added 2026-12-04 (§6g): "Static demo for GitHub Pages" (`pnpm test:pages`: build, then `tests/pages/` against a local
+server that behaves like GitHub Pages under the repository path; uploads the Pages artifact) on every push and pull
+request, and "Deploy the static demo to GitHub Pages" for a push to `main` only, after every other job passed
+(permissions `pages: write`, `id-token: write`). First run on `main`: merge commit `94f7570` (#2), run `47348907524` —
+**all six jobs passed** (job-level result, read from the public Actions API without signing in; §6h).
 
 ## 1. Quality gates
 
@@ -274,6 +276,33 @@ Scope: only the cycle-2 changes. No P1; 1 P2; 6 P3. All fixed; no further audit 
 - `scripts/check-docs.ts`: `PAGES_BASE` and `PAGES_PORT` added to its list of tooling variables that are not app
   settings (like `E2E_PORT`); before that the docs check failed on them.
 
+## 6h. Published demo on GitHub Pages (2026-12-04, live)
+
+Pull request #2 was merged as `94f7570`; on `main` the CI run `47348907524` passed all six jobs, including the deploy job
+(§0). The demo is linked at the top of both READMEs (`/inventory-hub-oss/demo/` on the account's Pages site).
+
+- Same build: the public comparison of the pull request's last commit `cb42c29` with `94f7570` lists no changed file;
+  `pnpm build:pages` on that tree gives the asset names the live page uses, and the live `demo/index.html`, JS bundle
+  and `vendor/zxing/zxing_reader.wasm` are byte-identical to the local build (SHA-256).
+- Browser (Playwright MCP, Chromium, a new browser context per run: no cookies or stored data, not signed in):
+  - `ja-JP`, the main path of `tests/pages/static-demo.spec.ts` on the live site, 33 checks passed: the site root
+    forwards to `demo/`; the guide starts at 3 not counted, 2 duplicate groups, 9 / 12; photo scan of `qr-B-0720.png`
+    through the WebAssembly reader (`/inventory-hub-oss/vendor/zxing/zxing_reader.wasm` → 200 `application/wasm`);
+    quantities; both duplicate groups; close; final export; the downloaded CSV contains all three item codes; Start over
+    goes back to 9 / 12 at `…/demo/`, rewrites the demo's own key and keeps two keys of "another site"; its own keys
+    all start with `inventory-hub-`; the CSP has `connect-src 'self'`. **0 requests** to another host, to `/api/` or
+    outside the repository path, and no response of 400 or more. Control: the demo's key changed on Start over.
+  - In that run the console showed one "Failed to load resource: … 404" with no matching response in the page's
+    network events. It did not come back in ten further runs (the site root five times, `demo/`, `demo/settings/`, the
+    scan steps, the steps after the scan twice). Possibly the browser's own request for the origin's `/favicon.ico`,
+    which answers 404 — not verified.
+  - `en-US`: the page and the guide are in English (`lang="en"`), 9 / 12; an unknown screen answers 404 with a link
+    back to `/inventory-hub-oss/demo/`.
+  - `de-DE`: Japanese (the fallback); _Settings & setup_ → English switches to English, which stays on the dashboard
+    (cookie `ih_locale`, path `/`).
+- Not checked on the live site: offline use and the accessibility scan (covered by `tests/pages/` in CI, Chromium
+  only), Safari and physical devices (§7).
+
 ## 7. NOT VERIFIED (and why)
 
 | Item                                                                   | Reason in the build environment                                                                                                                  | How to verify                                                                          |
@@ -284,7 +313,7 @@ Scope: only the cycle-2 changes. No P1; 1 P2; 6 P3. All fixed; no further audit 
 | New e2e tests of §6f (demo main path, README links)                    | Runner cannot start in the sandbox; the same steps were run through Playwright MCP (§6f)                                                         | CI job `e2e`, or `E2E_BROWSER_CHANNEL=chrome pnpm test:e2e`                            |
 | "Pull request checks" workflow and README rendering on GitHub          | Nothing was pushed and no pull request was opened (the relative paths in `<source srcset>` are untested on GitHub)                               | open a draft pull request                                                              |
 | Static demo tests (`tests/pages/`) by the Playwright runner            | Runner cannot start in the sandbox; the same steps were run through Playwright MCP against the same local Pages server (§6g)                     | CI job `pages`, or `E2E_BROWSER_CHANNEL=chrome pnpm test:pages`                        |
-| Hosted public demo (GitHub Pages)                                      | Pages is not enabled and nothing is deployed (owner decision); the deploy job has never run                                                      | owner steps in [ADR 0011](../architecture/adr/0011-browser-only-demo.md), then open it |
+| Published demo (GitHub Pages) on Safari and physical devices           | Checked on the live site in Chromium only (§6h); no physical devices                                                                             | open the demo linked at the top of the README in Safari on iPad/iPhone, and on Android |
 | `pnpm dev` (development server)                                        | Turbopack's file watcher (FSEvents) cannot start in the sandbox; production `pnpm start` verified                                                | run `pnpm dev`, open `/demo`                                                           |
 | Live camera, PWA install, iOS/iPadOS Safari, Android                   | No physical devices                                                                                                                              | HTTPS + real devices                                                                   |
 | Cloud hosting (any provider), HTTPS proxy, Secure cookies              | Deployment not authorised in this task                                                                                                           | [cloud.md](../deployment/cloud.md)                                                     |
