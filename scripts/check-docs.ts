@@ -64,6 +64,8 @@ const NOT_APP_CONFIG = new Set([
   "E2E_PORT",
   "E2E_BROWSER_CHANNEL",
   "E2E_KEEP_DB",
+  "PAGES_BASE",
+  "PAGES_PORT",
   "PG_BIN",
   "DENYLIST_FILE",
   "PR_BODY",

@@ -5,6 +5,15 @@
  * (Chrome/Edge/Android) and otherwise the zxing-wasm based ponyfill (Safari/iPad, Firefox).
  * The WebAssembly file is served from this app (/vendor/zxing/), never from a CDN.
  */
+
+/** Path the app's own files are served under: "/" in the Next.js app, the repository path in the static Pages demo. */
+let assetBase = "/";
+
+/** Called once by the static demo entry (static-demo/main.tsx) before anything is rendered. */
+export function setAssetBase(base: string): void {
+  assetBase = base.endsWith("/") ? base : `${base}/`;
+}
+
 const FORMATS = [
   "ean_13",
   "ean_8",
@@ -45,7 +54,7 @@ export function getDetector(): Promise<Detector> {
     const mod = await import("barcode-detector/ponyfill");
     mod.prepareZXingModule({
       overrides: {
-        locateFile: (path: string, prefix: string) => (path.endsWith(".wasm") ? `/vendor/zxing/${path}` : prefix + path),
+        locateFile: (path: string, prefix: string) => (path.endsWith(".wasm") ? `${assetBase}vendor/zxing/${path}` : prefix + path),
       },
       fireImmediately: true,
     });

@@ -41,7 +41,7 @@ export function SettingsScreen() {
           </div>
           <h3>{t("settings.demoTitle")}</h3>
           <p>{t("settings.demoText")}</p>
-          <a className="btnlike" href="/demo">
+          <a className="btnlike" href={demo ? base : "/demo"}>
             <Icon name="arrow" />
             {t("settings.demoButton")}
           </a>
@@ -477,7 +477,7 @@ function DataPanel() {
           resetDemo(locale);
           setConfirmReset(false);
           toast(t("settings.demoResetDone"));
-          window.location.href = "/demo";
+          window.location.href = base;
         }}
       >
         <p>{t("settings.demoResetBody")}</p>

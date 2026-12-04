@@ -20,23 +20,30 @@ Legend: **PASS** = executed and passed · **CI PASS** = passed in GitHub Actions
 | Docker image builds and the compose stack starts           | image build, both containers healthy, `/api/v1/health`, the setup-code log line, app restart — **not** volume persistence, setup or backup in the container |
 | End-to-end (Playwright, Chromium)                          | every spec in `tests/e2e/` on Playwright's bundled Chromium (one retry allowed in CI) — **not** WebKit/Safari, not a physical device                        |
 
+Added 2026-12-04 (§6g), **not yet run in CI**: "Static demo for GitHub Pages" (`pnpm test:pages`: build, then
+`tests/pages/` against a local server that behaves like GitHub Pages under the repository path; uploads the Pages
+artifact) on every push and pull request, and "Deploy the static demo to GitHub Pages" for a push to `main` only, after
+every other job passed (permissions `pages: write`, `id-token: write`; Pages must first be enabled by the owner).
+
 ## 1. Quality gates
 
-| Gate                    | Command                                                    | Result                                                                                                                                                       |
-| ----------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Type check              | `pnpm typecheck`                                           | PASS                                                                                                                                                         |
-| Lint + format           | `pnpm lint`                                                | PASS (224 files)                                                                                                                                             |
-| Unit tests              | `pnpm test:unit`                                           | PASS — 63 tests (domain 22, i18n/config/contrast 11, demo guide 8, HTTP limits 7, replay decision 5, barcode fixtures 4, PR description 4, import request 2) |
-| Database tests (PGlite) | `pnpm test:db`                                             | PASS — 66 tests (RLS & rules 36, workflow 17, review fixes 9, sign-in protection 3, stats parity 1)                                                          |
-| pg driver over wire     | `pnpm test:pg-wire`                                        | PASS — 17 tests (full workflow through the production `pg` driver)                                                                                           |
-| All of the above        | `pnpm test`                                                | PASS — 146 tests, 14 files (+4 skipped: the two row-lock tests run only on a PostgreSQL server)                                                              |
-| Production build        | `pnpm build`                                               | PASS, no warnings                                                                                                                                            |
-| Secret scan             | `DENYLIST_FILE=<file outside the repo> pnpm check:secrets` | PASS — 287 files of the change set, 21 deny-list terms: one expected match, the copyright holder in LICENSE (§6f)                                            |
-| Docs check              | `pnpm check:docs`                                          | PASS — 39 Markdown files, 4 SVG images (links incl. HTML images, `pnpm` scripts, configuration names, `docs/*.md` paths in code, self-contained SVG)         |
-| Licenses                | `pnpm check:licenses`                                      | PASS — 41 production packages; 2 reviewed exceptions recorded in THIRD_PARTY_NOTICES.md                                                                      |
-| PostgreSQL server tests | `pnpm test:postgres` on a PostgreSQL 17 server             | **CI PASS** (§0). The local throwaway-cluster script `pnpm test:postgres:local`: NOT VERIFIED — see §7                                                       |
-| End-to-end runner       | `pnpm test:e2e`                                            | **CI PASS** on Chromium (§0). Local runner: NOT VERIFIED — see §7 (the same flows were exercised in a browser, §3)                                           |
-| Docker Compose          | `pnpm smoke:compose` (throwaway project)                   | **NOT VERIFIED** — see §7. CI checks a smaller part (§0)                                                                                                     |
+| Gate                    | Command                                                    | Result                                                                                                                                                                          |
+| ----------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type check              | `pnpm typecheck`                                           | PASS                                                                                                                                                                            |
+| Lint + format           | `pnpm lint`                                                | PASS (234 files, 2026-12-04)                                                                                                                                                    |
+| Unit tests              | `pnpm test:unit`                                           | PASS — 65 tests (domain 22, i18n/config/contrast 11, demo guide 8, HTTP limits 7, replay decision 5, barcode fixtures 4, PR description 4, import request 2, Pages base path 2) |
+| Database tests (PGlite) | `pnpm test:db`                                             | PASS — 66 tests (RLS & rules 36, workflow 17, review fixes 9, sign-in protection 3, stats parity 1)                                                                             |
+| pg driver over wire     | `pnpm test:pg-wire`                                        | PASS — 17 tests (full workflow through the production `pg` driver)                                                                                                              |
+| All of the above        | `pnpm test`                                                | PASS — 148 tests, 15 files (+4 skipped: the two row-lock tests run only on a PostgreSQL server)                                                                                 |
+| Production build        | `pnpm build`                                               | PASS, no warnings                                                                                                                                                               |
+| Static demo build       | `pnpm build:pages`                                         | PASS, no warnings (§6g)                                                                                                                                                         |
+| Static demo browser     | `pnpm test:pages`                                          | Runner: NOT VERIFIED here — see §7; the same steps passed through Playwright MCP against the same local Pages server (§6g). CI job `pages`                                      |
+| Secret scan             | `DENYLIST_FILE=<file outside the repo> pnpm check:secrets` | PASS — 287 files of the change set, 21 deny-list terms: one expected match, the copyright holder in LICENSE (§6f)                                                               |
+| Docs check              | `pnpm check:docs`                                          | PASS — 39 Markdown files, 4 SVG images (links incl. HTML images, `pnpm` scripts, configuration names, `docs/*.md` paths in code, self-contained SVG)                            |
+| Licenses                | `pnpm check:licenses`                                      | PASS — 41 production packages; 2 reviewed exceptions recorded in THIRD_PARTY_NOTICES.md                                                                                         |
+| PostgreSQL server tests | `pnpm test:postgres` on a PostgreSQL 17 server             | **CI PASS** (§0). The local throwaway-cluster script `pnpm test:postgres:local`: NOT VERIFIED — see §7                                                                          |
+| End-to-end runner       | `pnpm test:e2e`                                            | **CI PASS** on Chromium (§0). Local runner: NOT VERIFIED — see §7 (the same flows were exercised in a browser, §3)                                                              |
+| Docker Compose          | `pnpm smoke:compose` (throwaway project)                   | **NOT VERIFIED** — see §7. CI checks a smaller part (§0)                                                                                                                        |
 
 `pnpm verify` runs these gates in order and prints PASS / FAIL / NOT RUN for each.
 
@@ -220,6 +227,53 @@ Scope: only the cycle-2 changes. No P1; 1 P2; 6 P3. All fixed; no further audit 
   are byte-identical copies of the dark/light desktop and dark phone shots. All nine were checked by eye: fictional data
   only. Other screens do not show the guide and were left unchanged.
 
+## 6g. Static demo for GitHub Pages (2026-12-04, local)
+
+- Build: `pnpm build:pages` (Vite 8.4.1, 154 modules, no warnings) → `.build/pages`: 16 files — the demo page and one
+  copy per screen (identical bytes), the forwarding `index.html`, `404.html`, one JS bundle (535 kB), the barcode reader
+  chunk, CSS, the icon and `vendor/zxing/zxing_reader.wasm`; no sourcemaps.
+- Build guard, with controls (scratch entries outside the repository, built in memory with the same config): the real
+  entry builds; an entry importing `next/headers` fails with "has no stand-in in the static demo"; one importing
+  `src/server/config.ts` fails with "must not be in the static demo".
+- `scripts/serve-pages.ts` (checked with `curl`): `/inventory-hub-oss/` 200; `…/demo` 301 → `…/demo/`; `…/demo/` and
+  `…/demo/count/` 200; an unknown screen, `/demo/` outside the repository path and an encoded `../` 404; the WebAssembly
+  file is served as `application/wasm`.
+- Browser (Playwright MCP, Chromium, 1280 × 720, `ja-JP`, a fresh browser context per test), the steps of
+  `tests/pages/static-demo.spec.ts` with its own locators and texts:
+  - main path under the Pages path: 30 checks passed — photo scan of `qr-B-0720.png` through the WebAssembly reader
+    (loaded from `/inventory-hub-oss/vendor/zxing/`), three quantities, two duplicate groups, close, final export, CSV
+    with all three item codes, five server-only features, Start over back to 9 / 12 at `/inventory-hub-oss/demo/`;
+    **0 requests** to another host, to `/api/` or outside the repository path. Controls: the same text check is false
+    for a wrong count, and the watcher caught a deliberate request to `/vendor/zxing/…` without the repository path;
+  - settings: the "体験する" link is `/inventory-hub-oss/demo`, "デモを初期化" reloads there with the data reset;
+  - every navigation target of the app (8 paths) reloads with 200 and shows `main`; the site root forwards to `demo/`;
+    an unknown screen answers 404 with a link back to the demo;
+  - offline (`setOffline`): a quantity saved and the guide updated through the app's own link, kept after a reload;
+  - added the same day, replayed from the rebuilt artifact (same bundle hash), 42 checks passed: the WebAssembly request
+    is `/inventory-hub-oss/vendor/zxing/zxing_reader.wasm` → 200 `application/wasm` (no request without the prefix);
+    the second screen reached through the app's link (`…/demo/count`) and reloaded answers 200 and shows that screen
+    with its data; every navigation target now has to show its own screen (its link is `aria-current="page"`), not only
+    `main`; two unrelated `localStorage` keys of "another site" on the same origin (all Pages sites of one account
+    share `<account>.github.io`) are unchanged after the guide reset and after the settings reset. Controls: the reset
+    does rewrite the demo's own key; clearing the whole origin would be caught; on the sessions screen the count link
+    is not current;
+  - the `<meta>` Content-Security-Policy has `connect-src 'self'`, and a `fetch` to another host is refused;
+  - axe-core 4.14.1 (WCAG 2 A/AA) on `demo/`, `demo/count/`, `demo/sessions/`: 0 violations. One screenshot of the
+    dashboard (light, 1280 px) checked by eye: same layout, colours and fonts as the light desktop dashboard screenshot.
+- The Next.js `/demo` after the shared changes (production build, demo-only mode, same MCP replay): 33 checks passed —
+  the main path, the WebAssembly file still from `/vendor/zxing/`, both resets back to `/demo`, the settings link
+  `/demo`; 0 requests to `/api` or another host. `playwright test --list` still collects the same 18 tests; the static
+  suite adds 5 (`playwright.pages.config.ts`). The Playwright runner itself cannot start here (§7); CI runs both.
+- Publication scan of the 16 output files and of the 24 files of the change set (`check:secrets --files-from`, built-in
+  patterns: keys and tokens, home-folder paths, e-mail addresses, PNG metadata, large files): nothing found; a targeted
+  search of the bundle for absolute paths, account names and e-mail domains found nothing. Deny-list pass (both
+  out-of-repository lists of §6f, 21 terms): 0 matches in the 24 files and in the 16 output files; control: the same
+  run on `LICENSE` reports the expected copyright holder line, so the lists were applied. The only external URL
+  constants in the bundle are library defaults also present in the Next.js build (the barcode reader's CDN default,
+  overridden by `locateFile` and blocked by the CSP; React's error links).
+- `scripts/check-docs.ts`: `PAGES_BASE` and `PAGES_PORT` added to its list of tooling variables that are not app
+  settings (like `E2E_PORT`); before that the docs check failed on them.
+
 ## 7. NOT VERIFIED (and why)
 
 | Item                                                                   | Reason in the build environment                                                                                                                  | How to verify                                                                          |
@@ -229,7 +283,8 @@ Scope: only the cycle-2 changes. No P1; 1 P2; 6 P3. All fixed; no further audit 
 | Playwright runner on this machine                                      | The runner's Chromium could not launch in the sandbox; flows were run through Playwright MCP (§3) instead. The specs pass in CI on Chromium (§0) | `E2E_BROWSER_CHANNEL=chrome pnpm test:e2e` (installed Chrome)                          |
 | New e2e tests of §6f (demo main path, README links)                    | Runner cannot start in the sandbox; the same steps were run through Playwright MCP (§6f)                                                         | CI job `e2e`, or `E2E_BROWSER_CHANNEL=chrome pnpm test:e2e`                            |
 | "Pull request checks" workflow and README rendering on GitHub          | Nothing was pushed and no pull request was opened (the relative paths in `<source srcset>` are untested on GitHub)                               | open a draft pull request                                                              |
-| Hosted public demo                                                     | Not published (deployment not authorised); the demo runs only after a local start                                                                | see "Publishing the demo" in [ADR 0011](../architecture/adr/0011-browser-only-demo.md) |
+| Static demo tests (`tests/pages/`) by the Playwright runner            | Runner cannot start in the sandbox; the same steps were run through Playwright MCP against the same local Pages server (§6g)                     | CI job `pages`, or `E2E_BROWSER_CHANNEL=chrome pnpm test:pages`                        |
+| Hosted public demo (GitHub Pages)                                      | Pages is not enabled and nothing is deployed (owner decision); the deploy job has never run                                                      | owner steps in [ADR 0011](../architecture/adr/0011-browser-only-demo.md), then open it |
 | `pnpm dev` (development server)                                        | Turbopack's file watcher (FSEvents) cannot start in the sandbox; production `pnpm start` verified                                                | run `pnpm dev`, open `/demo`                                                           |
 | Live camera, PWA install, iOS/iPadOS Safari, Android                   | No physical devices                                                                                                                              | HTTPS + real devices                                                                   |
 | Cloud hosting (any provider), HTTPS proxy, Secure cookies              | Deployment not authorised in this task                                                                                                           | [cloud.md](../deployment/cloud.md)                                                     |
