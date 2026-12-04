@@ -8,16 +8,20 @@ export. It is not an ERP — just the stock-take, done well.
 
 [日本語の README はこちら](README.ja.md)
 
-![Dashboard (dark)](docs/images/dashboard-dark.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-flow-en-static.svg">
+  <img src="docs/images/demo-flow-en.svg" width="720" alt="Animated walkthrough with fictional data: import items from a CSV file, scan a barcode and enter the quantity, check differences and duplicate lines, then close the count and download the final CSV.">
+</picture>
 
-| Light theme                                           | Phone                                     |
-| ----------------------------------------------------- | ----------------------------------------- |
-| ![Dashboard (light)](docs/images/dashboard-light.png) | ![Phone](docs/images/dashboard-phone.png) |
+_In words: (1) import items from a CSV file after checking the preview, (2) scan or type an item code and enter the
+quantity — "not counted" is never the same as 0, (3) check what is still not counted and the duplicate lines, (4) close
+the count, create the final export and download the CSV._
 
-> **Status: V1 release candidate, not deployed anywhere.** What was tested, and what was not, is listed in
-> [docs/verification](docs/verification/README.md).
+## Try the demo yourself (about 5 minutes)
 
-## Try it in 3 steps (about 5 minutes)
+The demo is the real app working on fictional data **inside your browser**: no account, no database, nothing is sent to
+a server. A guide on its dashboard leads you through **scan → quantity → duplicate check → close and final CSV**, and
+**Start over** brings the sample data back at any time.
 
 You need [Node.js](https://nodejs.org/) 22.18 or newer (the LTS version is fine) and a terminal
 (Mac: "Terminal", Windows: "PowerShell").
@@ -26,7 +30,22 @@ You need [Node.js](https://nodejs.org/) 22.18 or newer (the LTS version is fine)
 2. Install: `corepack enable` and then `pnpm install` (if `corepack` is not found: `npm install -g pnpm`)
 3. Start: `pnpm build` and then `pnpm start`, then open <http://localhost:3000/demo>
 
-You now see the dashboard with fictional sample data. The demo runs only inside your browser; nothing is sent to a server.
+What the demo leaves out: features that need a server — first-run setup and sign-in, users and invitations, changing
+your own name and password, the audit-log tamper check and backups — are listed in the demo but work only in a real
+installation. There is no hosted demo; it runs on your own computer.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+  <img src="docs/images/dashboard-light.png" width="720" alt="The dashboard with fictional data: progress 9 of 12, metrics, recent lines and the checks before closing.">
+</picture>
+<p>
+  <img src="docs/images/dashboard-phone.png" width="200" alt="The dashboard on a phone">
+  <img src="docs/images/entry-phone.png" width="200" alt="Entering a quantity on a phone">
+</p>
+
+> **Status: version 0.1.0, not deployed anywhere.** Every push runs CI: type check, lint, unit and database tests, the
+> workflow on a real PostgreSQL 17 server, the Docker Compose stack and end-to-end tests in Chromium. What was tested and
+> what was not (for example Safari on real devices): [docs/verification](docs/verification/README.md).
 
 **Use it with your team on one PC (about 15 minutes):** copy `env.example` to `.env.local` (it already contains
 `DATABASE_URL=pglite:./data/inventory-hub`), run `pnpm build` and `pnpm start`, open <http://localhost:3000> and enter the

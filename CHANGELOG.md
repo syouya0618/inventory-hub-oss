@@ -2,7 +2,31 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/), versioning: SemVer.
 
-## [0.1.0] — unreleased (local release candidate, 2026-12-03)
+## [Unreleased]
+
+### Added
+
+- Demo guide on the demo dashboard: scan and count → review duplicates → close, finalise and export CSV, with step
+  states from the dashboard statistics, **Start over**, and the list of features that need a server.
+- `src/client/demo/capabilities.ts`: every `DataPort` operation is classified as demo or server-only (type-checked;
+  unit test that the demo refuses exactly the server-only ones).
+- README (ja/en): animated walkthrough SVG (CSS only, no script or external reference) with a still version for reduced
+  motion and a text version; "Try the demo yourself" at the top; theme-aware screenshot. `pnpm gen:demo-flow` redraws it.
+- Pull request template with a required Demo section, checked by the new CI workflow "Pull request checks".
+- E2E: the demo main path end to end (photo scan, quantities, duplicate review, close, final CSV, start over) with no
+  request to `/api` or another host; every `localhost` link in both READMEs opens a working page.
+- `pnpm check:docs` also checks HTML images in Markdown (`<img src>`, `<source srcset>`) and that SVG images under
+  `docs/` are self-contained, labelled and small.
+
+### Changed
+
+- Status texts (README, docs/verification, deployment guides, ADR 0011, security notes) follow the first CI run:
+  PostgreSQL 17 server tests, the Compose start-up and the Chromium E2E pass in CI; Safari on devices, the full
+  `pnpm smoke:compose` and any hosted deployment are still not verified.
+- `.build/` (local tool output) is ignored by git, Docker, Biome and the repository checks.
+- Dashboard screenshots (README images and `docs/verification/screenshots/dashboard-*`) retaken with the demo guide.
+
+## [0.1.0] — 2026-12-03 (first public commit; no release or tag yet)
 
 ### Added
 

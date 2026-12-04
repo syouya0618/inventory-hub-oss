@@ -8,6 +8,7 @@ import type { GroupProgress } from "@/domain/types.ts";
 import { formatDate, formatNumber } from "@/i18n/index.ts";
 import { Icon } from "../icons.tsx";
 import { Empty, ErrorBox, errorText, Loading, Metric, PageHead, Pill, ProgressRing } from "../ui.tsx";
+import { DemoGuide } from "./demo-guide.tsx";
 import { LinesTable, statusPill } from "./lines-table.tsx";
 
 export function DashboardScreen() {
@@ -82,6 +83,7 @@ export function DashboardScreen() {
   return (
     <>
       {head}
+      {port.mode === "demo" && <DemoGuide stats={stats} session={session} />}
       <section className="hero" aria-labelledby="hero-title">
         <div>
           <div className="caps accent">{t("dashboard.currentSession")}</div>

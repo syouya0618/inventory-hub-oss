@@ -8,16 +8,20 @@
 
 [English README](README.md)
 
-![ダッシュボード（ダーク）](docs/images/dashboard-dark.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-flow-ja-static.svg">
+  <img src="docs/images/demo-flow-ja.svg" width="720" alt="架空のデータによる操作デモのアニメーション：品目の CSV を取り込み、バーコードをスキャンして数量を入力し、差分と重複を確認してから、棚卸し回を締めて確定の CSV をダウンロードする。">
+</picture>
 
-| ライトテーマ                                                 | スマートフォン                             |
-| ------------------------------------------------------------ | ------------------------------------------ |
-| ![ダッシュボード（ライト）](docs/images/dashboard-light.png) | ![スマホ](docs/images/dashboard-phone.png) |
+_流れを文章で：(1) 品目の CSV をプレビューで確認してから取り込む、(2) スキャンか品番で明細を開いて数量を入れる
+（「未入力」と「0」は別もの）、(3) まだ数えていない明細と重複を確認する、(4) 棚卸し回を締め、確定出力を作って CSV を
+ダウンロードする。_
 
-> **状態：V1 の完成候補です。どこにも配備していません。** 確認済みのことと未確認のことは
-> [docs/verification](docs/verification/README.md) にまとめています。
+## デモを自分で操作する（約5分）
 
-## 3ステップで試す（約5分）
+デモは、本物のアプリが **ブラウザの中だけ** で架空のデータを使って動くものです。アカウントもデータベースも不要で、
+サーバーには何も送りません。ダッシュボードの案内に沿って **スキャン → 数量 → 重複確認 → 締めて確定・CSV 出力** を
+最後まで試せます。「最初からやり直す」でいつでもサンプルデータに戻せます。
 
 必要なもの：[Node.js](https://nodejs.org/) 22.18 以上（LTS 版で可）と、ターミナル（Mac は「ターミナル」、
 Windows は「PowerShell」）。
@@ -26,7 +30,22 @@ Windows は「PowerShell」）。
 2. 準備：`corepack enable` のあと `pnpm install`（`corepack` が見つからないときは `npm install -g pnpm`）
 3. 起動：`pnpm build` のあと `pnpm start` を実行し、<http://localhost:3000/demo> を開く
 
-架空のサンプルデータが入ったダッシュボードが表示されます。デモはブラウザの中だけで動き、サーバーには何も送りません。
+デモにないもの：サーバーが必要な機能（初回セットアップとログイン、利用者・招待、自分の表示名とパスワードの変更、
+監査ログの改ざん検証、バックアップ）は、デモでは一覧に名前だけ出し、実際の導入環境でだけ使えます。公開デモはなく、
+自分のパソコンで動かします。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+  <img src="docs/images/dashboard-light.png" width="720" alt="架空のデータによるダッシュボード：入力率 9/12、集計、最近の明細、締了前のチェック。">
+</picture>
+<p>
+  <img src="docs/images/dashboard-phone.png" width="200" alt="スマートフォンのダッシュボード">
+  <img src="docs/images/entry-phone.png" width="200" alt="スマートフォンでの数量入力">
+</p>
+
+> **状態：バージョン 0.1.0。どこにも配備していません。** push のたびに CI で、型検査・lint・単体と DB のテスト・
+> 実際の PostgreSQL 17 サーバーでの業務フロー・Docker Compose の起動・Chromium での E2E テストを実行しています。
+> 確認済みのことと未確認のこと（実機の Safari など）は [docs/verification](docs/verification/README.md) にまとめています。
 
 **1台の PC をサーバーにしてチームで使う（約15分）**：`env.example` を `.env.local` という名前でコピーし
 （`DATABASE_URL=pglite:./data/inventory-hub` が設定済み）、`pnpm build` と `pnpm start` を実行します。

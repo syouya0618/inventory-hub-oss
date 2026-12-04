@@ -37,6 +37,10 @@ pnpm check:secrets && pnpm check:docs && pnpm check:licenses
 - Do not create, print or commit `.env*` files, connection strings with real passwords, backups or `data/`.
 - Do not delete or skip failing tests to make a run green. If something cannot be verified, say so explicitly.
 - Do not deploy, publish, push or call paid/external services unless the human explicitly asks.
+- A feature or UI change updates the browser demo in the same change: `src/client/demo/demo-port.ts`, `seed.ts`
+  (fictional data only), `capabilities.ts` (every `DataPort` operation is `"demo"` or `"server-only"`), the demo guide,
+  and the README walkthrough (`pnpm gen:demo-flow`) when the main path changes. The demo never calls `/api` or any other
+  server; storage stays in the visitor's browser. See CONTRIBUTING.md ("Keep the demo in step").
 
 ## Where things are
 

@@ -19,6 +19,8 @@ const SKIP_DIRS = new Set([
   ".next",
   ".local",
   ".claude",
+  ".playwright-mcp",
+  ".build",
   "data",
   "backups",
   "test-results",

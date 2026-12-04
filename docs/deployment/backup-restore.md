@@ -34,7 +34,7 @@ DATABASE_URL=pglite:./data/restored pnpm db:restore -- backups/inventory-hub-bac
 - 利用者のパスワードはそのまま。全員もう一度ログインが必要です。
 - バックアップと異なるバージョンのアプリでは復元しません（同じバージョンで復元 → その後アップデート）。
 
-## Docker Compose の場合（**未検証**：構築環境で Docker を実行できなかったため）
+## Docker Compose の場合（**未検証**：CI はスタックの起動までしか確かめていません）
 
 コンテナには pnpm が入っていないため、スクリプトを `node` で直接実行します（設定はコンテナの環境変数が使われます）。
 
