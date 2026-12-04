@@ -13,7 +13,10 @@
       "!playwright-report",
       "!public/vendor",
       "!next-env.d.ts",
-      "!coverage"
+      "!coverage",
+      "!.claude",
+      "!.playwright-mcp",
+      "!.build"
     ]
   },
   "formatter": {

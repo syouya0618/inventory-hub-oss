@@ -12,4 +12,5 @@ coverage
 .git
 .claude
 .playwright-mcp
+.build
 docs/verification/screenshots

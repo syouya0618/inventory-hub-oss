@@ -1,28 +1,42 @@
 # Verification record / 検証記録
 
 Date: 2026-12-03 · Environment: macOS (Apple silicon, arm64), Node.js 24.13.0, pnpm 10.33.2, Next.js 16.4.6,
-PGlite 0.6.1. Everything below was run **locally**. Nothing was deployed, pushed or published.
-ここに書いたことはすべてローカルで実行した結果です。外部への配備・公開は行っていません。
+PGlite 0.6.1. Sections 1–6 were run **locally**; section 0 is the continuous integration on GitHub Actions. The app has
+not been deployed to any hosting provider, and there is no hosted demo.
+§1〜§6 はローカルで実行した結果、§0 は GitHub Actions の CI の結果です。アプリはどこにも配備しておらず、公開デモもありません。
 
-Legend: **PASS** = executed and passed · **NOT VERIFIED** = not executed here (reason given) — never counted as passed.
+Legend: **PASS** = executed and passed · **CI PASS** = passed in GitHub Actions (§0) · **NOT VERIFIED** = not executed
+(reason given) — never counted as passed.
+
+## 0. Continuous integration (GitHub Actions)
+
+`.github/workflows/ci.yml` runs on every push and pull request. First run: 2026-12-03, commit `83948e6`, run
+`47019908896` — **all four jobs passed** (job-level result; test counts were not copied from the job logs):
+
+| Job                                                        | What it proves                                                                                                                                              |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typecheck, lint, unit + database tests, build, repo checks | the gates of §1 on Linux with a fresh `pnpm install --frozen-lockfile`                                                                                      |
+| Workflow on a real PostgreSQL 17 server                    | the full workflow suite through the `pg` driver as the restricted runtime role, including the two row-lock tests that PGlite cannot run (§6e)               |
+| Docker image builds and the compose stack starts           | image build, both containers healthy, `/api/v1/health`, the setup-code log line, app restart — **not** volume persistence, setup or backup in the container |
+| End-to-end (Playwright, Chromium)                          | every spec in `tests/e2e/` on Playwright's bundled Chromium (one retry allowed in CI) — **not** WebKit/Safari, not a physical device                        |
 
 ## 1. Quality gates
 
-| Gate                    | Command                                                    | Result                                                                                                                       |
-| ----------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Type check              | `pnpm typecheck`                                           | PASS                                                                                                                         |
-| Lint + format           | `pnpm lint`                                                | PASS (210 files)                                                                                                             |
-| Unit tests              | `pnpm test:unit`                                           | PASS — 51 tests (domain 22, i18n/config/contrast 11, HTTP limits 7, replay decision 5, barcode fixtures 4, import request 2) |
-| Database tests (PGlite) | `pnpm test:db`                                             | PASS — 66 tests (RLS & rules 36, workflow 17, review fixes 9, sign-in protection 3, stats parity 1)                          |
-| pg driver over wire     | `pnpm test:pg-wire`                                        | PASS — 17 tests (full workflow through the production `pg` driver)                                                           |
-| All of the above        | `pnpm test`                                                | PASS — 134 tests, 12 files (+4 skipped: the two row-lock tests run only on a PostgreSQL server)                              |
-| Production build        | `pnpm build`                                               | PASS, no warnings                                                                                                            |
-| Secret scan             | `DENYLIST_FILE=<file outside the repo> pnpm check:secrets` | PASS — 222 files, 10 deny-list terms, 0 findings (see §6 for what it caught first)                                           |
-| Docs check              | `pnpm check:docs`                                          | PASS (Markdown links, `pnpm` scripts, configuration names; `docs/*.md` paths named in code, CSS and SQL)                     |
-| Licenses                | `pnpm check:licenses`                                      | PASS — 41 production packages; 2 reviewed exceptions recorded in THIRD_PARTY_NOTICES.md                                      |
-| PostgreSQL server tests | `pnpm test:postgres:local` (throwaway cluster)             | **NOT VERIFIED** — see §7                                                                                                    |
-| End-to-end runner       | `E2E_BROWSER_CHANNEL=chrome pnpm test:e2e`                 | **NOT VERIFIED** — see §7 (the same flows were exercised in a browser, §3)                                                   |
-| Docker Compose          | `pnpm smoke:compose` (throwaway project)                   | **NOT VERIFIED** — see §7                                                                                                    |
+| Gate                    | Command                                                    | Result                                                                                                                                                       |
+| ----------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Type check              | `pnpm typecheck`                                           | PASS                                                                                                                                                         |
+| Lint + format           | `pnpm lint`                                                | PASS (224 files)                                                                                                                                             |
+| Unit tests              | `pnpm test:unit`                                           | PASS — 63 tests (domain 22, i18n/config/contrast 11, demo guide 8, HTTP limits 7, replay decision 5, barcode fixtures 4, PR description 4, import request 2) |
+| Database tests (PGlite) | `pnpm test:db`                                             | PASS — 66 tests (RLS & rules 36, workflow 17, review fixes 9, sign-in protection 3, stats parity 1)                                                          |
+| pg driver over wire     | `pnpm test:pg-wire`                                        | PASS — 17 tests (full workflow through the production `pg` driver)                                                                                           |
+| All of the above        | `pnpm test`                                                | PASS — 146 tests, 14 files (+4 skipped: the two row-lock tests run only on a PostgreSQL server)                                                              |
+| Production build        | `pnpm build`                                               | PASS, no warnings                                                                                                                                            |
+| Secret scan             | `DENYLIST_FILE=<file outside the repo> pnpm check:secrets` | PASS — 287 files of the change set, 21 deny-list terms: one expected match, the copyright holder in LICENSE (§6f)                                            |
+| Docs check              | `pnpm check:docs`                                          | PASS — 39 Markdown files, 4 SVG images (links incl. HTML images, `pnpm` scripts, configuration names, `docs/*.md` paths in code, self-contained SVG)         |
+| Licenses                | `pnpm check:licenses`                                      | PASS — 41 production packages; 2 reviewed exceptions recorded in THIRD_PARTY_NOTICES.md                                                                      |
+| PostgreSQL server tests | `pnpm test:postgres` on a PostgreSQL 17 server             | **CI PASS** (§0). The local throwaway-cluster script `pnpm test:postgres:local`: NOT VERIFIED — see §7                                                       |
+| End-to-end runner       | `pnpm test:e2e`                                            | **CI PASS** on Chromium (§0). Local runner: NOT VERIFIED — see §7 (the same flows were exercised in a browser, §3)                                           |
+| Docker Compose          | `pnpm smoke:compose` (throwaway project)                   | **NOT VERIFIED** — see §7. CI checks a smaller part (§0)                                                                                                     |
 
 `pnpm verify` runs these gates in order and prints PASS / FAIL / NOT RUN for each.
 
@@ -132,7 +146,8 @@ A fresh reviewer checked the cycle-1 fixes: no P1; 2 P2 and 5 P3, all introduced
   now covers every function.
 - INFO adopted: explicit `READ COMMITTED` transactions in the `pg` driver; draft exports do not lock the session; a
   leading BOM in request bodies is ignored. The reviewer's lock-order analysis found no deadlock between line writes,
-  exports and session state changes under READ COMMITTED (reasoning only — not run on a PostgreSQL server).
+  exports and session state changes under READ COMMITTED (reasoning; the two row-lock tests of §6e later passed on
+  PostgreSQL 17 in CI, §0).
 
 ## 6d. Re-audit, cycle 3 — final (2026-12-03)
 
@@ -159,7 +174,7 @@ Scope: only the cycle-2 changes. No P1; 1 P2; 6 P3. All fixed; no further audit 
   e2e import data updated, `docs/images/masters.png` retaken with fictional data. Barcode unit test: PASS.
 - Two row-lock tests added to the shared workflow suite; they run only against a PostgreSQL server (PGlite has one
   connection): closing waits for a line that is still being saved and then counts it, and a line saved while the
-  session is being closed waits and is then refused. **Not executed yet** (see §7).
+  session is being closed waits and is then refused. Not executable locally; **passed on PostgreSQL 17 in CI** (§0).
 - `pnpm test:postgres:local` and `pnpm smoke:compose` create throwaway environments and verify their own clean-up.
   Here only their refusal paths could run: initdb denied → reported FAIL, temporary folder removed; Docker unreachable →
   stopped before creating anything.
@@ -168,18 +183,58 @@ Scope: only the cycle-2 changes. No P1; 1 P2; 6 P3. All fixed; no further audit 
 - `pnpm check:secrets` also reports personal home-folder paths, e-mail addresses outside example/no-reply domains, PNG
   text metadata and files over 2 MB, and can scan exactly the files of a publication allow-list (`--files-from`).
 
+## 6f. Demo guide, README walkthrough, pull request check (2026-12-03, local)
+
+- Unit: `tests/unit/demo-guide.test.ts` (8) and `tests/unit/pr-body.test.ts` (4) PASS. Fail-red: marking `verifyAudit`
+  as a demo operation failed 2 tests; removing `logout` from the capability map failed the type check; both restored
+  byte-identical. The PR check script refuses an empty description (exit 1) and accepts a "Not applicable" reason (exit 0).
+- Browser (production build, demo-only mode, Playwright MCP, Chromium): the new e2e path step by step — photo scan of
+  `qr-B-0720.png`, three quantities (one of them 0), two duplicate groups reviewed, close, final export, CSV download
+  (all three item codes present), all steps done, five server-only features listed, Start over back to 9 / 12 — with
+  **0 requests** to `/api` or another host. axe-core (WCAG 2 A/AA) on the demo dashboard with the guide open: 0
+  violations in light/ja 1440, dark/ja 430, light/ja 430, dark/en 820 and light/en 1180, no horizontal overflow (a planted
+  low-contrast element was reported, so the scan works). The e2e spec itself: collected by `playwright test --list`
+  (18 tests), **not run** by the Playwright runner here — CI runs it.
+- Replay of the two new e2e tests (2026-12-04, same build and mode, Playwright MCP, Chromium, 1280 × 720, `ja-JP`):
+  the spec's own locators and Japanese texts, in strict mode, from a cleared browser: all 26 checks of the main path
+  passed, 0 requests to `/api` or another host; README links `/demo` → 200 and `/` → 200 after the redirect to
+  `/welcome`, guide visible. Controls: the same text check is false for a wrong count, and the request watcher caught
+  a deliberate `fetch('/api/v1/health')`. Every Japanese text the spec looks for exists in `src/i18n/ja.ts`. This is
+  still not the Playwright runner; only CI proves the spec passes.
+- Demo-only mode (the proposed way to publish a demo, ADR 0011): `/`, `/login`, `/setup`, `/app` → 307 `/welcome`;
+  setup, sign-in and data API → 503 `not_configured`; no data folder created.
+- README walkthrough SVGs rendered through `<img>` in Chromium at 720 px and at a 430 px viewport (398 px wide, no
+  overflow); all four scenes legible. `<picture>` picks the still SVG under `prefers-reduced-motion: reduce` (checked by
+  emulation; the media query inside the SVG alone is not applied by Chromium to images, hence the separate file).
+  `pnpm check:docs` checks they contain no script, handler or external reference; fail-red in a throwaway tree outside
+  the repository: a missing `srcset` and `src` image, an SVG with `<script>`, one with an `onload` handler, one with an
+  external `url(…)` and one without title/description were all reported, a valid animated SVG and an image inside a code
+  block were not.
+- Publication scan of the change set (`check:secrets --files-from`, 287 files, both deny-lists kept outside the
+  repository): the only match is the copyright holder line in `LICENSE`, set by the owner when publishing (expected);
+  no new or changed file matched.
+- Dashboard screenshots retaken with the guide (2026-12-04, same build and mode, Playwright MCP, Chromium, Japanese,
+  fresh demo data 9 / 12, guide details closed): the eight `screenshots/dashboard-{dark,light}-*.png` and
+  `dashboard-wireframe-desktop-1440.png`, same sizes as before (1440 × 1060, 1180 × 820, 820 × 1180, 430 × 932), no
+  horizontal overflow at any width. `docs/images/dashboard-{dark,light,phone}.png`
+  are byte-identical copies of the dark/light desktop and dark phone shots. All nine were checked by eye: fictional data
+  only. Other screens do not show the guide and were left unchanged.
+
 ## 7. NOT VERIFIED (and why)
 
-| Item                                                      | Reason in the build environment                                                                                                                                                                       | How to verify                                                 |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Docker Compose (build, start, volume persistence)         | Docker daemon not reachable from the sandbox                                                                                                                                                          | `pnpm smoke:compose`, or CI job `docker`                      |
-| PostgreSQL 17 server + restricted runtime role            | A native PostgreSQL server could not start in the sandbox (shared memory denied)                                                                                                                      | `pnpm test:postgres:local`, or CI job `postgres`              |
-| Playwright runner (`pnpm test:e2e`)                       | The runner's Chromium could not launch in the sandbox; flows were run through Playwright MCP (§3) instead. The spec files were updated to the current UI but have not been executed by the runner yet | `E2E_BROWSER_CHANNEL=chrome pnpm test:e2e` (installed Chrome) |
-| `pnpm dev` (development server)                           | Turbopack's file watcher (FSEvents) cannot start in the sandbox; production `pnpm start` verified                                                                                                     | run `pnpm dev`, open `/demo`                                  |
-| Live camera, PWA install, iOS/iPadOS Safari, Android      | No physical devices                                                                                                                                                                                   | HTTPS + real devices                                          |
-| Cloud hosting (any provider), HTTPS proxy, Secure cookies | Deployment not authorised in this task                                                                                                                                                                | [cloud.md](../deployment/cloud.md)                            |
-| Windows / PowerShell instructions                         | macOS only                                                                                                                                                                                            | Follow the quick start on Windows                             |
-| Large data volumes / many concurrent users                | Not benchmarked (password hashing measured: ≈ 43 ms per hash)                                                                                                                                         | Load test with your own fictional data                        |
+| Item                                                                   | Reason in the build environment                                                                                                                  | How to verify                                                                          |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Docker Compose: volume persistence, setup, backup inside the container | Docker daemon not reachable from the sandbox; the CI job `docker` covers only build, start, health and restart (§0)                              | `pnpm smoke:compose`                                                                   |
+| Local throwaway PostgreSQL cluster script                              | A native PostgreSQL server could not start in the sandbox (shared memory denied). The server tests themselves pass in CI (§0)                    | `pnpm test:postgres:local`                                                             |
+| Playwright runner on this machine                                      | The runner's Chromium could not launch in the sandbox; flows were run through Playwright MCP (§3) instead. The specs pass in CI on Chromium (§0) | `E2E_BROWSER_CHANNEL=chrome pnpm test:e2e` (installed Chrome)                          |
+| New e2e tests of §6f (demo main path, README links)                    | Runner cannot start in the sandbox; the same steps were run through Playwright MCP (§6f)                                                         | CI job `e2e`, or `E2E_BROWSER_CHANNEL=chrome pnpm test:e2e`                            |
+| "Pull request checks" workflow and README rendering on GitHub          | Nothing was pushed and no pull request was opened (the relative paths in `<source srcset>` are untested on GitHub)                               | open a draft pull request                                                              |
+| Hosted public demo                                                     | Not published (deployment not authorised); the demo runs only after a local start                                                                | see "Publishing the demo" in [ADR 0011](../architecture/adr/0011-browser-only-demo.md) |
+| `pnpm dev` (development server)                                        | Turbopack's file watcher (FSEvents) cannot start in the sandbox; production `pnpm start` verified                                                | run `pnpm dev`, open `/demo`                                                           |
+| Live camera, PWA install, iOS/iPadOS Safari, Android                   | No physical devices                                                                                                                              | HTTPS + real devices                                                                   |
+| Cloud hosting (any provider), HTTPS proxy, Secure cookies              | Deployment not authorised in this task                                                                                                           | [cloud.md](../deployment/cloud.md)                                                     |
+| Windows / PowerShell instructions                                      | macOS only                                                                                                                                       | Follow the quick start on Windows                                                      |
+| Large data volumes / many concurrent users                             | Not benchmarked (password hashing measured: ≈ 43 ms per hash)                                                                                    | Load test with your own fictional data                                                 |
 
 ## 8. Reproduce
 

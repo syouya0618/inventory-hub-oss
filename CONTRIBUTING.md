@@ -33,6 +33,22 @@ pnpm smoke:compose       # build and start the Compose stack in a separate proje
 - Update docs when behaviour changes (`pnpm check:docs` catches broken links and unknown commands).
 - Use fictional data only in fixtures, screenshots and examples.
 
+## Keep the demo in step (required)
+
+The browser demo (`/demo`) is how most people first meet the app, so a change to a feature or to the UI updates it in
+the **same** pull request:
+
+- the demo data port `src/client/demo/demo-port.ts` (same rules as the server; reuse `src/domain`), its fictional sample
+  data `seed.ts`, and the classification in `capabilities.ts` — `pnpm typecheck` fails until a new `DataPort`
+  operation is marked `"demo"` or `"server-only"`, and a unit test checks that the demo refuses exactly the server-only
+  ones;
+- the demo guide (`src/components/app/demo-guide.tsx`) when the main path (scan → quantity → duplicate check → close
+  and final CSV) changes, and the README walkthrough: edit `scripts/gen-demo-flow.ts`, run `pnpm gen:demo-flow`;
+- `tests/e2e/demo-and-ui.spec.ts`, which walks that path in CI and fails if any request leaves the browser.
+
+The pull request template has a Demo section: tick "The demo is updated" or "Not applicable — reason: …". The CI job
+"Pull request checks" fails until exactly one is ticked (and a reason is given for "Not applicable").
+
 ## Commit messages
 
 Short imperative summary (`Add lot field to CSV export`), details in the body if needed.
@@ -43,4 +59,4 @@ Be respectful and constructive. Harassment is not tolerated.
 
 ## License of contributions
 
-By contributing you agree that your contribution is licensed under the project's license (see LICENSE; MIT candidate).
+By contributing you agree that your contribution is licensed under the project's license (MIT, see LICENSE).

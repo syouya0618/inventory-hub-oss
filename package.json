@@ -36,7 +36,8 @@
     "setup:code": "node scripts/setup-code.ts",
     "admin:reset-link": "node scripts/admin-reset-link.ts",
     "purge:expired": "node scripts/purge-expired.ts",
-    "gen:icons": "node scripts/gen-icons.ts"
+    "gen:icons": "node scripts/gen-icons.ts",
+    "gen:demo-flow": "node scripts/gen-demo-flow.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.1",

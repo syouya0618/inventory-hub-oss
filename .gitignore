@@ -25,6 +25,7 @@ coverage/
 # AI assistant / browser-automation state (local only)
 .claude/
 .playwright-mcp/
+.build/
 
 # OS / editor
 .DS_Store

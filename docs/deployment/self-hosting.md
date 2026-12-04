@@ -41,7 +41,7 @@ docker compose logs app            # 初回のセットアップコードを確�
 - 更新：`git pull && docker compose up -d --build`（起動時に自動でマイグレーション）。
 - バックアップ：[backup-restore.md](backup-restore.md)。
 
-> 検証状況：この構成はリポジトリに含まれ CI（`.github/workflows/ci.yml` の `docker` ジョブ）で起動確認する定義がありますが、V1 の構築環境では Docker を実行できなかったため **未検証** です。初回は上記手順を試験環境で確認してください。
+> 検証状況：CI（`.github/workflows/ci.yml` の `docker` ジョブ）が push のたびに、イメージのビルド・2 つのコンテナの起動（healthy）・`/api/v1/health`・初回セットアップの案内のログ・app の再起動を確認しています（初回の実行 2026-12-03 で成功）。ボリュームの永続化（`down` → `up`）、セットアップ画面での管理者作成、コンテナ内バックアップは CI では確かめておらず、それらを確かめる `pnpm smoke:compose` はまだ実行していません。初回は上記手順を試験環境で確認してください。
 
 ## HTTPS
 

@@ -23,7 +23,8 @@ pnpm build               # アプリを組み立てる（1〜2分）
 pnpm start               # サーバーを起動
 ```
 ブラウザで <http://localhost:3000/demo> を開きます。架空データで全機能を試せます。
-データはそのブラウザの中だけに保存され、サーバーには送られません（設定 → デモを初期化 で元に戻せます）。
+データはそのブラウザの中だけに保存され、サーバーには送られません。ダッシュボードの「デモの進め方」が
+スキャン → 数量 → 重複確認 → 締めて確定・CSV 出力 を案内し、「最初からやり直す」（または 設定 → デモを初期化）で元に戻せます。
 
 > うまくいかない：`node -v` が 22.18 未満なら Node.js を更新。`corepack` が無いと言われたら `npm install -g pnpm`。
 
@@ -61,7 +62,8 @@ pnpm start
 ### Try the demo (≈5 min)
 
 Requires Node.js 22.18+. `git clone … && cd inventory-hub && corepack enable && pnpm install && pnpm build && pnpm start`, then open
-<http://localhost:3000/demo>. Fictional data, stored only in your browser; reset it in _Settings_.
+<http://localhost:3000/demo>. Fictional data, stored only in your browser. The guide on the dashboard walks through
+scan → quantity → duplicate check → close and final CSV; **Start over** (or _Settings_) restores the sample data.
 
 ### Share with your team on one computer (≈15 min)
 

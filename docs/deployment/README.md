@@ -3,16 +3,16 @@
 > **English summary.** Three ways to run Inventory Hub: (1) the **browser demo** (`/demo`, no data leaves the browser),
 > (2) **one Node.js process with the embedded database** (`DATABASE_URL=pglite:./data/…`, simplest shared use for a small team
 > on one PC/server), (3) **Docker Compose with PostgreSQL** or a **managed PostgreSQL** (recommended for important data).
-> Nothing was deployed to any hosting provider while building V1; cloud instructions are prepared but **not verified in
-> production**. See [cloud.md](cloud.md), [self-hosting.md](self-hosting.md), [configuration.md](configuration.md),
+> Nothing has been deployed to any hosting provider; cloud instructions are prepared but **not verified in production**.
+> The Docker Compose stack is started by CI on every push (build, healthy containers, health check, restart). See [cloud.md](cloud.md), [self-hosting.md](self-hosting.md), [configuration.md](configuration.md),
 > [backup-restore.md](backup-restore.md).
 
-| 方式                                   | 向いている人                | 必要なもの                                    | データの保存先    | 検証状況（2026-12-02）                                       |
-| -------------------------------------- | --------------------------- | --------------------------------------------- | ----------------- | ------------------------------------------------------------ |
-| 体験モード（デモ）                     | まず触ってみたい            | ブラウザ                                      | そのブラウザだけ  | ローカルで検証済み                                           |
-| Node.js だけ（組込みDB）               | 1台のPC・小規模チームで共有 | Node.js 22.18+                                | `data/` フォルダ  | ローカルで検証済み（起動・再起動・永続化・バックアップ復元） |
-| Docker Compose（PostgreSQL 17）        | 社内サーバー・NASで本格運用 | Docker                                        | Docker ボリューム | **未検証**（構築環境で Docker を実行できず）。CI 定義あり    |
-| マネージド PostgreSQL + Node.js ホスト | 複数拠点・外から使う        | PostgreSQL の接続文字列、Node.js が動くホスト | クラウド          | **未検証**（外部への配備は今回行っていない）                 |
+| 方式                                   | 向いている人                | 必要なもの                                    | データの保存先    | 検証状況（2026-12-03）                                                                                             |
+| -------------------------------------- | --------------------------- | --------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 体験モード（デモ）                     | まず触ってみたい            | ブラウザ                                      | そのブラウザだけ  | ローカルで検証済み。CI の E2E（Chromium）でも確認                                                                  |
+| Node.js だけ（組込みDB）               | 1台のPC・小規模チームで共有 | Node.js 22.18+                                | `data/` フォルダ  | ローカルで検証済み（起動・再起動・永続化・バックアップ復元）                                                       |
+| Docker Compose（PostgreSQL 17）        | 社内サーバー・NASで本格運用 | Docker                                        | Docker ボリューム | CI で起動まで確認（ビルド・healthy・health・再起動）。ボリュームの永続化・コンテナ内バックアップは **未検証**      |
+| マネージド PostgreSQL + Node.js ホスト | 複数拠点・外から使う        | PostgreSQL の接続文字列、Node.js が動くホスト | クラウド          | **未検証**（どこにも配備していない）。PostgreSQL 17 サーバーでの業務フロー・権限を絞ったロールは CI のテストで確認 |
 
 ## 費用の目安（すべて「確認日時点」の目安。無料枠は永久・無制限ではありません）
 
