@@ -17,7 +17,8 @@ export interface EntryRequest {
 
 export interface AppState {
   port: DataPort;
-  base: "/app" | "/demo";
+  /** Path of the screens: "/app", "/demo", or the demo under a static site's path (e.g. "/inventory-hub-oss/demo"). */
+  base: string;
   /** PUBLIC_ORIGIN from the server configuration (used for invitation/reset links); null when not configured. */
   publicOrigin: string | null;
   me: Me;

@@ -131,7 +131,7 @@ export function DemoGuide({ stats, session }: { stats: SessionStats; session: Co
           resetDemo(locale);
           setConfirmReset(false);
           toast(t("settings.demoResetDone"));
-          window.location.href = "/demo";
+          window.location.href = base;
         }}
       >
         <p>{t("settings.demoResetBody")}</p>

@@ -17,6 +17,7 @@ pnpm lint           # biome check (no unused code, no raw HTML insertion, React 
 pnpm test           # unit + db (PGlite) + pgwire (pg driver over wire protocol)
 pnpm build          # production build
 pnpm test:e2e       # Playwright, when you changed UI or API behaviour
+pnpm test:pages     # static GitHub Pages demo (static-demo/), when you changed UI
 pnpm check:secrets && pnpm check:docs && pnpm check:licenses
 ```
 
@@ -40,7 +41,9 @@ pnpm check:secrets && pnpm check:docs && pnpm check:licenses
 - A feature or UI change updates the browser demo in the same change: `src/client/demo/demo-port.ts`, `seed.ts`
   (fictional data only), `capabilities.ts` (every `DataPort` operation is `"demo"` or `"server-only"`), the demo guide,
   and the README walkthrough (`pnpm gen:demo-flow`) when the main path changes. The demo never calls `/api` or any other
-  server; storage stays in the visitor's browser. See CONTRIBUTING.md ("Keep the demo in step").
+  server; storage stays in the visitor's browser. The static GitHub Pages build (`static-demo/`) bundles the same
+  screens: shared UI may use only `next/link` and `next/navigation` from Next.js, never server code, and must work under
+  a base path (use `base` from `useApp()`, not a literal `/demo`). See CONTRIBUTING.md ("Keep the demo in step").
 
 ## Where things are
 
@@ -51,6 +54,7 @@ pnpm check:secrets && pnpm check:docs && pnpm check:licenses
 | Permissions             | `src/domain/permissions.ts` + RLS/trigger migration + `tests/db/rls-and-rules.test.ts`                                  |
 | Export / import formats | `src/domain/export.ts`, `src/domain/import.ts`, docs/architecture/export-format.md                                      |
 | Operator commands       | `scripts/*.ts` (run directly by Node.js; use relative imports with `.ts` extensions)                                    |
+| Static Pages demo       | `static-demo/` (Vite entry, `next/link` and `next/navigation` stand-ins), `tests/pages/`, `scripts/serve-pages.ts`      |
 
 ## Reporting
 

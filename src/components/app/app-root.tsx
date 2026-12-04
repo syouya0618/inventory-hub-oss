@@ -32,6 +32,7 @@ export function AppRoot({
   initialLocale,
   initialTheme,
   publicOrigin = null,
+  basePath,
 }: {
   mode: "live" | "demo";
   initial: Bootstrap | null;
@@ -39,9 +40,11 @@ export function AppRoot({
   initialTheme: Theme;
   /** Configured PUBLIC_ORIGIN (shared mode only), so invitation links do not point at the admin's own address. */
   publicOrigin?: string | null;
+  /** Where the screens live when not "/demo" or "/app": the static GitHub Pages demo passes its repository path. */
+  basePath?: string;
 }) {
   const port = useMemo(() => (mode === "demo" ? createDemoPort(initialLocale) : httpPort), [mode, initialLocale]);
-  const base = mode === "demo" ? "/demo" : "/app";
+  const base = basePath ?? (mode === "demo" ? "/demo" : "/app");
   const pathname = usePathname();
   const segment = (pathname.slice(base.length).split("/")[1] ?? "") as Screen;
   const screen: Screen = SCREENS.includes(segment) ? segment : "";

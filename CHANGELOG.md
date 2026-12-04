@@ -17,6 +17,10 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
   request to `/api` or another host; every `localhost` link in both READMEs opens a working page.
 - `pnpm check:docs` also checks HTML images in Markdown (`<img src>`, `<source srcset>`) and that SVG images under
   `docs/` are self-contained, labelled and small.
+- Static build of the browser demo for GitHub Pages (`static-demo/`, `pnpm build:pages`, `pnpm test:pages`): the same
+  screens and demo data port as `/demo`, every screen reachable under the repository path, no server or network. The
+  CI job "Static demo for GitHub Pages" builds and tests it on every push and pull request; `deploy-pages` publishes it
+  from `main` only, after every job passed, with Pages permissions only. Pages itself is not enabled yet (ADR 0011).
 
 ### Changed
 
@@ -25,6 +29,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
   `pnpm smoke:compose` and any hosted deployment are still not verified.
 - `.build/` (local tool output) is ignored by git, Docker, Biome and the repository checks.
 - Dashboard screenshots (README images and `docs/verification/screenshots/dashboard-*`) retaken with the demo guide.
+- `AppRoot` accepts a base path; the demo resets, the settings demo link and the barcode reader's WebAssembly path follow
+  it. Unchanged in the Next.js app (`/demo`, `/vendor/zxing/`).
+- `vite` 8.4.1, already installed for Vitest, is now a direct development dependency (builds the static demo).
 
 ## [0.1.0] — 2026-12-03 (first public commit; no release or tag yet)
 

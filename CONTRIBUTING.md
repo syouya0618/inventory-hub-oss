@@ -16,6 +16,7 @@ For shared mode locally: `cp env.example .env.local` (embedded database) and res
 ```bash
 pnpm typecheck && pnpm lint && pnpm test && pnpm build
 pnpm test:e2e            # if you touched UI or API behaviour (E2E_BROWSER_CHANNEL=chrome uses your installed Chrome)
+pnpm test:pages          # if you touched UI: the static GitHub Pages demo, tested under the repository path
 pnpm check:secrets && pnpm check:docs
 ```
 
@@ -44,7 +45,11 @@ the **same** pull request:
   ones;
 - the demo guide (`src/components/app/demo-guide.tsx`) when the main path (scan → quantity → duplicate check → close
   and final CSV) changes, and the README walkthrough: edit `scripts/gen-demo-flow.ts`, run `pnpm gen:demo-flow`;
-- `tests/e2e/demo-and-ui.spec.ts`, which walks that path in CI and fails if any request leaves the browser.
+- `tests/e2e/demo-and-ui.spec.ts`, which walks that path in CI and fails if any request leaves the browser;
+- `tests/pages/static-demo.spec.ts`, which walks the same path in the static GitHub Pages build (`static-demo/`, same
+  screens and demo data port). `pnpm build:pages` fails if a screen starts using a Next.js module other than
+  `next/link` and `next/navigation` (the two with stand-ins) or server code. The CI job "Static demo for GitHub Pages"
+  runs on every push and pull request; only `main` is deployed, after every job passed.
 
 The pull request template has a Demo section: tick "The demo is updated" or "Not applicable — reason: …". The CI job
 "Pull request checks" fails until exactly one is ticked (and a reason is given for "Not applicable").
