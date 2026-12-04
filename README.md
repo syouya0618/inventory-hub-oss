@@ -6,6 +6,10 @@ A free, open-source web app for **physical inventory counts (stock-takes)** in s
 warehouses without an IT department: prepare the count, enter quantities on tablets and phones, check, close and
 export. It is not an ERP — just the stock-take, done well.
 
+**[Open the live demo](https://syouya0618.github.io/inventory-hub-oss/demo/)** — fictional data, running only in your
+browser: what you enter is saved in this browser and never sent to a server, and **Start over** brings the sample data
+back. The language (Japanese or English) follows your browser; switch it in _Settings & setup_.
+
 [日本語の README はこちら](README.ja.md)
 
 <picture>
@@ -23,8 +27,9 @@ The demo is the real app working on fictional data **inside your browser**: no a
 a server. A guide on its dashboard leads you through **scan → quantity → duplicate check → close and final CSV**, and
 **Start over** brings the sample data back at any time.
 
-You need [Node.js](https://nodejs.org/) 22.18 or newer (the LTS version is fine) and a terminal
-(Mac: "Terminal", Windows: "PowerShell").
+Open it online with the link at the top of this page, or run it on your own computer: you need
+[Node.js](https://nodejs.org/) 22.18 or newer (the LTS version is fine) and a terminal (Mac: "Terminal", Windows:
+"PowerShell").
 
 1. Download this repository (green **Code** button → **Download ZIP**, or `git clone`) and open a terminal in the folder.
 2. Install: `corepack enable` and then `pnpm install` (if `corepack` is not found: `npm install -g pnpm`)
@@ -32,7 +37,8 @@ You need [Node.js](https://nodejs.org/) 22.18 or newer (the LTS version is fine)
 
 What the demo leaves out: features that need a server — first-run setup and sign-in, users and invitations, changing
 your own name and password, the audit-log tamper check and backups — are listed in the demo but work only in a real
-installation. There is no hosted demo; it runs on your own computer.
+installation. The online demo is the same demo built as static files on GitHub Pages, published from `main` after CI
+passes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
@@ -43,7 +49,8 @@ installation. There is no hosted demo; it runs on your own computer.
   <img src="docs/images/entry-phone.png" width="200" alt="Entering a quantity on a phone">
 </p>
 
-> **Status: version 0.1.0, not deployed anywhere.** Every push runs CI: type check, lint, unit and database tests, the
+> **Status: version 0.1.0. Only the browser demo is online (GitHub Pages); the app itself is not deployed anywhere.**
+> Every push runs CI: type check, lint, unit and database tests, the
 > workflow on a real PostgreSQL 17 server, the Docker Compose stack and end-to-end tests in Chromium. What was tested and
 > what was not (for example Safari on real devices): [docs/verification](docs/verification/README.md).
 
@@ -81,8 +88,8 @@ larger teams or important data. Quantities are whole numbers; one organisation p
 
 ## Deploying (steps only)
 
-This repository has no deploy button and no hosted demo. Nothing is deployed for you; follow the steps for the option
-you choose.
+This repository has no deploy button; the online demo keeps its data in each visitor's browser and is not a shared
+installation. Nothing is deployed for you; follow the steps for the option you choose.
 
 **Your own server with Docker Compose** ([details](docs/deployment/self-hosting.md)):
 

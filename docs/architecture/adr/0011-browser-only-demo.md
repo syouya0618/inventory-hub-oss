@@ -53,7 +53,7 @@ code. The language and theme come from the same cookies, read in the browser ins
   or larger runner is used.
 - **Owner steps before the first deployment** (repository settings, not code): Settings → Pages → Source: **GitHub
   Actions**; Settings → Environments → `github-pages` → deployment branches: `main` only. Until Pages is enabled the
-  deploy job fails. Nothing is published yet.
+  deploy job fails. Published since 2026-12-04 (#2) and linked at the top of both READMEs (docs/verification §6h).
 
 ## Publishing the demo on a Node.js host (alternative — nothing is published)
 

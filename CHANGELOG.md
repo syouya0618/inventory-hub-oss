@@ -20,7 +20,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Static build of the browser demo for GitHub Pages (`static-demo/`, `pnpm build:pages`, `pnpm test:pages`): the same
   screens and demo data port as `/demo`, every screen reachable under the repository path, no server or network. The
   CI job "Static demo for GitHub Pages" builds and tests it on every push and pull request; `deploy-pages` publishes it
-  from `main` only, after every job passed, with Pages permissions only. Pages itself is not enabled yet (ADR 0011).
+  from `main` only, after every job passed, with Pages permissions only. Published on GitHub Pages since 2026-12-04 and
+  linked at the top of both READMEs.
 
 ### Changed
 
