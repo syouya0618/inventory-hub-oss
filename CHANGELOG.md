@@ -25,6 +25,13 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Changed
 
+- README (ja/en) reorganised for a first look: one-line description, the live demo link and the language switch at the
+  top, real screenshots of the published demo in the dark theme with fictional data (dashboard, with a phone version
+  on narrow screens; scan and quantity, duplicate review and final export on a phone) with alt text in each language,
+  and a table of what the demo and a real installation can do. The animated walkthrough moved into a collapsible
+  section; installation, costs, deployment, backups and the MIT licence are unchanged. The tagline line and the
+  theme-aware dashboard screenshots left the README (the images stay in `docs/images/`). Retake steps:
+  docs/images/readme.
 - Status texts (README, docs/verification, deployment guides, ADR 0011, security notes) follow the first CI run:
   PostgreSQL 17 server tests, the Compose start-up and the Chromium E2E pass in CI; Safari on devices, the full
   `pnpm smoke:compose` and any hosted deployment are still not verified.

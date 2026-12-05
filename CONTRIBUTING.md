@@ -45,6 +45,8 @@ the **same** pull request:
   ones;
 - the demo guide (`src/components/app/demo-guide.tsx`) when the main path (scan → quantity → duplicate check → close
   and final CSV) changes, and the README walkthrough: edit `scripts/gen-demo-flow.ts`, run `pnpm gen:demo-flow`;
+- the README screenshots (`docs/images/readme/`) when the screens they show change: retake them as described in
+  [docs/images/readme](docs/images/readme/README.md);
 - `tests/e2e/demo-and-ui.spec.ts`, which walks that path in CI and fails if any request leaves the browser;
 - `tests/pages/static-demo.spec.ts`, which walks the same path in the static GitHub Pages build (`static-demo/`, same
   screens and demo data port). `pnpm build:pages` fails if a screen starts using a Next.js module other than
